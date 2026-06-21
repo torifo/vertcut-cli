@@ -1,0 +1,8 @@
+# OS / tooling
+.DS_Store
+.superpowers/
+
+# Zig build artifacts (regenerate: zig build)
+zig-out/
+.zig-cache/
+zig-cache/

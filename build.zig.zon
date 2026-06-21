@@ -1,0 +1,13 @@
+.{
+    .name = .vertcut,
+    .version = "0.1.0",
+    .fingerprint = 0x62136d0dd90f4b48,
+    .minimum_zig_version = "0.16.0",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "testdata",
+    },
+}
