@@ -1,3 +1,5 @@
+[**日本語**](./README.md) ・ [English](./README.en.md)
+
 # GPX 標高プロファイル CLI(vertcut-cli)
 
 <!-- tech-stack:start (auto-generated) -->
