@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="vertcut-testgen" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>jitter flat</name>
+    <trkseg>
+      <trkpt lat="35.000100" lon="139.000000"><ele>100.0</ele><time>2024-01-01T00:00:00Z</time></trkpt>
+      <trkpt lat="35.000200" lon="139.000000"><ele>101.5</ele><time>2024-01-01T00:00:10Z</time></trkpt>
+      <trkpt lat="35.000300" lon="139.000000"><ele>99.0</ele><time>2024-01-01T00:00:20Z</time></trkpt>
+      <trkpt lat="35.000400" lon="139.000000"><ele>102.0</ele><time>2024-01-01T00:00:30Z</time></trkpt>
+      <trkpt lat="35.000500" lon="139.000000"><ele>98.0</ele><time>2024-01-01T00:00:40Z</time></trkpt>
+      <trkpt lat="35.000600" lon="139.000000"><ele>100.5</ele><time>2024-01-01T00:00:50Z</time></trkpt>
+      <trkpt lat="35.000700" lon="139.000000"><ele>101.0</ele><time>2024-01-01T00:01:00Z</time></trkpt>
+      <trkpt lat="35.000800" lon="139.000000"><ele>98.5</ele><time>2024-01-01T00:01:10Z</time></trkpt>
+      <trkpt lat="35.000900" lon="139.000000"><ele>102.0</ele><time>2024-01-01T00:01:20Z</time></trkpt>
+      <trkpt lat="35.001000" lon="139.000000"><ele>99.5</ele><time>2024-01-01T00:01:30Z</time></trkpt>
+      <trkpt lat="35.001100" lon="139.000000"><ele>100.0</ele><time>2024-01-01T00:01:40Z</time></trkpt>
+      <trkpt lat="35.001200" lon="139.000000"><ele>101.8</ele><time>2024-01-01T00:01:50Z</time></trkpt>
+      <trkpt lat="35.001300" lon="139.000000"><ele>98.2</ele><time>2024-01-01T00:02:00Z</time></trkpt>
+      <trkpt lat="35.001400" lon="139.000000"><ele>100.7</ele><time>2024-01-01T00:02:10Z</time></trkpt>
+      <trkpt lat="35.001500" lon="139.000000"><ele>99.3</ele><time>2024-01-01T00:02:20Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

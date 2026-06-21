@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="vertcut-testgen" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>reference staircase</name>
+    <trkseg>
+      <trkpt lat="36.000000" lon="140.000000"><ele>100.0</ele><time>2024-01-01T00:00:00Z</time></trkpt>
+      <trkpt lat="36.000500" lon="140.000000"><ele>110.0</ele><time>2024-01-01T00:00:30Z</time></trkpt>
+      <trkpt lat="36.001000" lon="140.000000"><ele>120.0</ele><time>2024-01-01T00:01:00Z</time></trkpt>
+      <trkpt lat="36.001500" lon="140.000000"><ele>130.0</ele><time>2024-01-01T00:01:30Z</time></trkpt>
+      <trkpt lat="36.002000" lon="140.000000"><ele>140.0</ele><time>2024-01-01T00:02:00Z</time></trkpt>
+      <trkpt lat="36.002500" lon="140.000000"><ele>150.0</ele><time>2024-01-01T00:02:30Z</time></trkpt>
+      <trkpt lat="36.003000" lon="140.000000"><ele>160.0</ele><time>2024-01-01T00:03:00Z</time></trkpt>
+      <trkpt lat="36.003500" lon="140.000000"><ele>170.0</ele><time>2024-01-01T00:03:30Z</time></trkpt>
+      <trkpt lat="36.004000" lon="140.000000"><ele>180.0</ele><time>2024-01-01T00:04:00Z</time></trkpt>
+      <trkpt lat="36.004500" lon="140.000000"><ele>190.0</ele><time>2024-01-01T00:04:30Z</time></trkpt>
+      <trkpt lat="36.005000" lon="140.000000"><ele>200.0</ele><time>2024-01-01T00:05:00Z</time></trkpt>
+      <trkpt lat="36.005500" lon="140.000000"><ele>190.0</ele><time>2024-01-01T00:05:30Z</time></trkpt>
+      <trkpt lat="36.006000" lon="140.000000"><ele>180.0</ele><time>2024-01-01T00:06:00Z</time></trkpt>
+      <trkpt lat="36.006500" lon="140.000000"><ele>170.0</ele><time>2024-01-01T00:06:30Z</time></trkpt>
+      <trkpt lat="36.007000" lon="140.000000"><ele>160.0</ele><time>2024-01-01T00:07:00Z</time></trkpt>
+      <trkpt lat="36.007500" lon="140.000000"><ele>150.0</ele><time>2024-01-01T00:07:30Z</time></trkpt>
+      <trkpt lat="36.008000" lon="140.000000"><ele>140.0</ele><time>2024-01-01T00:08:00Z</time></trkpt>
+      <trkpt lat="36.008500" lon="140.000000"><ele>130.0</ele><time>2024-01-01T00:08:30Z</time></trkpt>
+      <trkpt lat="36.009000" lon="140.000000"><ele>120.0</ele><time>2024-01-01T00:09:00Z</time></trkpt>
+      <trkpt lat="36.009500" lon="140.000000"><ele>110.0</ele><time>2024-01-01T00:09:30Z</time></trkpt>
+      <trkpt lat="36.010000" lon="140.000000"><ele>100.0</ele><time>2024-01-01T00:10:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
