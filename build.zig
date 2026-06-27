@@ -12,6 +12,11 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
         }),
     });
+    // Ship a small sample track inside the binary so `vertcut` with no
+    // arguments can render a built-in demo (testdata/ lives outside src/).
+    exe.root_module.addAnonymousImport("sample.gpx", .{
+        .root_source_file = b.path("testdata/sample.gpx"),
+    });
     b.installArtifact(exe);
 
     const run_cmd = b.addRunArtifact(exe);

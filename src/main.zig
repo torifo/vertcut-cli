@@ -8,8 +8,16 @@ const output = @import("output.zig");
 const svg = @import("svg.zig");
 const types = @import("types.zig");
 
+/// A small recorded track shipped inside the binary so the no-argument
+/// invocation can show a real demo (see build.zig).
+const demo_gpx = @embedFile("sample.gpx");
+
 const usage_text =
     \\vertcut — GPS track vertical/terrain statistics
+    \\
+    \\Analyzes a GPX track you recorded (e.g. a watch/app export). Fully offline,
+    \\no upload. It takes a GPX file, not a place name. Run with no arguments to
+    \\see a built-in demo.
     \\
     \\USAGE:
     \\  vertcut [OPTIONS] <file.gpx> [more.gpx ...]
@@ -62,10 +70,7 @@ pub fn main(init: std.process.Init) !u8 {
     }
 
     if (parsed.inputs.len == 0) {
-        try errw.writeAll("vertcut: no input file (use '-' to read stdin)\n\n");
-        try errw.writeAll(usage_text);
-        try errw.flush();
-        return 2;
+        return runDemo(io, gpa, parsed.config);
     }
 
     var out_buf: [1 << 16]u8 = undefined;
@@ -87,6 +92,38 @@ pub fn main(init: std.process.Init) !u8 {
     try outw.flush();
     try errw.flush();
     return if (had_error) 1 else 0;
+}
+
+/// Render a built-in demo when invoked with no track file, so a first-time user
+/// immediately sees what vertcut produces and how to feed their own track.
+fn runDemo(io: std.Io, gpa: std.mem.Allocator, cfg: types.Config) !u8 {
+    var out_buf: [1 << 16]u8 = undefined;
+    var ow = std.Io.File.stdout().writer(io, &out_buf);
+    const outw = &ow.interface;
+
+    try outw.writeAll("vertcut: no track file given — here's a built-in demo.\n");
+    try outw.writeAll("(vertcut analyzes a GPX track you recorded; it does not take a place name.)\n\n");
+
+    var arena_state = std.heap.ArenaAllocator.init(gpa);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+
+    const points = try gpx.parse(arena, demo_gpx);
+    const summary = try stats.summarize(arena, points, cfg);
+    try output.writeTable(outw, "demo · built-in sample ride", summary, cfg);
+
+    try outw.writeAll(
+        \\
+        \\That was a built-in sample. To analyze your own GPS track:
+        \\  vertcut your-ride.gpx                  summary table (like above)
+        \\  vertcut your-ride.gpx --json           machine-readable output
+        \\  vertcut your-ride.gpx --profile p.svg  standalone SVG elevation profile
+        \\  cat your-ride.gpx | vertcut -          read GPX from stdin
+        \\  vertcut --help                         all options
+        \\
+    );
+    try outw.flush();
+    return 0;
 }
 
 fn processOne(
@@ -157,5 +194,20 @@ fn reportError(errw: *std.Io.Writer, input: []const u8, e: anyerror) !void {
         else => @errorName(e),
     };
     try errw.print("vertcut: {s}: {s}\n", .{ input, msg });
+
+    // A common first mistake is passing a place name (e.g. `vertcut Tokyo`).
+    // If the missing input looks like a bare word rather than a path, remind
+    // the user that vertcut reads a recorded GPX file, not a location.
+    if (e == types.VertcutError.FileNotFound and looksLikePlaceName(input)) {
+        try errw.writeAll("  hint: vertcut reads a recorded GPX track file, not a place name. Try: vertcut your-ride.gpx\n");
+    }
     try errw.flush();
+}
+
+/// True when `s` has no path separator and no `.gpx`/`.xml` extension — i.e. it
+/// reads more like a typed word ("Tokyo") than a file path the user meant.
+fn looksLikePlaceName(s: []const u8) bool {
+    if (std.mem.indexOfScalar(u8, s, '/') != null) return false;
+    if (std.mem.indexOfScalar(u8, s, '.') != null) return false;
+    return s.len > 0;
 }
