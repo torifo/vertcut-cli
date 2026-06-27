@@ -5,36 +5,55 @@ const types = @import("types.zig");
 const Summary = types.Summary;
 const Writer = std.Io.Writer;
 
+const rule = "────────────────────────────────────────────";
+
 /// Write a human-readable summary table. `label` is the input name (file path
 /// or "<stdin>"); when there are multiple inputs the caller passes a non-null
-/// label so each block is identifiable.
-pub fn writeTable(w: *Writer, label: ?[]const u8, s: Summary) !void {
+/// label so each block is identifiable. `cfg` supplies the active thresholds so
+/// the numbers are self-explaining (smoothing threshold, steep cutoff).
+pub fn writeTable(w: *Writer, label: ?[]const u8, s: Summary, cfg: types.Config) !void {
     if (label) |l| {
-        try w.print("== {s} ==\n", .{l});
+        try w.print("vertcut · {s}\n", .{l});
+    } else {
+        try w.writeAll("vertcut\n");
     }
-    try w.print("points:    {d}\n", .{s.point_count});
-    try w.print("distance:  {d:.2} km ({d:.0} m)\n", .{ s.distance_m / 1000.0, s.distance_m });
-    try w.print("gain:      {d:.0} m\n", .{s.gain_m});
-    try w.print("loss:      {d:.0} m\n", .{s.loss_m});
+    try w.print("{s}\n", .{rule});
+
+    try w.print("Points     {d} trackpoints\n", .{s.point_count});
+    try w.print("Distance   {d:.2} km  ({d:.0} m)\n", .{ s.distance_m / 1000.0, s.distance_m });
+
+    // Climb: gain up, loss down, and the net so the reader needn't subtract.
+    const net = s.gain_m - s.loss_m;
+    try w.print("Climb      ↑ {d:.0} m gain   ↓ {d:.0} m loss   (net ", .{ s.gain_m, s.loss_m });
+    if (net >= 0) try w.writeByte('+');
+    try w.print("{d:.0} m)\n", .{net});
 
     if (s.ele_min != null and s.ele_max != null) {
-        try w.print("elevation: {d:.0} m min / {d:.0} m max\n", .{ s.ele_min.?, s.ele_max.? });
+        const range = s.ele_max.? - s.ele_min.?;
+        try w.print("Elevation  {d:.0}–{d:.0} m  (range {d:.0} m)\n", .{ s.ele_min.?, s.ele_max.?, range });
     } else {
-        try w.writeAll("elevation: n/a\n");
+        try w.writeAll("Elevation  n/a (no elevation data)\n");
     }
 
     if (s.elapsed_s) |secs| {
-        try writeDuration(w, "elapsed:   ", secs);
+        try w.writeAll("Duration   ");
+        try writeDurationInline(w, secs);
+        if (secs > 0) {
+            const kmh = s.distance_m / @as(f64, @floatFromInt(secs)) * 3.6;
+            try w.print("   ·   avg {d:.1} km/h", .{kmh});
+        }
+        try w.writeByte('\n');
     } else {
-        try w.writeAll("elapsed:   n/a\n");
+        try w.writeAll("Duration   n/a (no timestamps)\n");
     }
 
-    try w.print("grade avg: {d:.1} %\n", .{s.grade_avg});
-    try w.print("grade max: {d:.1} %\n", .{s.grade_max});
-    try w.print("steep:     {d:.1} % of distance\n", .{s.steep_pct});
+    try w.print("Grade      avg {d:.1} %   ·   max ", .{s.grade_avg});
+    if (s.grade_max >= 0) try w.writeByte('+');
+    try w.print("{d:.1} %  (steepest climb)\n", .{s.grade_max});
+    try w.print("Steep      {d:.1} % of distance steeper than {d:.0} %\n", .{ s.steep_pct, cfg.steep_pct });
 
     if (s.laps.len > 1) {
-        try w.writeAll("laps:\n");
+        try w.writeAll("Laps\n");
         for (s.laps) |lap| {
             try w.print("  #{d}: {d:.2} km, gain {d:.0} m", .{ lap.index + 1, lap.distance_m / 1000.0, lap.gain_m });
             if (lap.duration_s) |d| {
@@ -44,12 +63,9 @@ pub fn writeTable(w: *Writer, label: ?[]const u8, s: Summary) !void {
             try w.writeByte('\n');
         }
     }
-}
 
-fn writeDuration(w: *Writer, prefix: []const u8, secs: i64) !void {
-    try w.writeAll(prefix);
-    try writeDurationInline(w, secs);
-    try w.writeByte('\n');
+    try w.print("{s}\n", .{rule});
+    try w.print("gain/loss smoothed with a {d:.0} m threshold\n", .{cfg.threshold_m});
 }
 
 fn writeDurationInline(w: *Writer, secs_in: i64) !void {
@@ -189,9 +205,14 @@ test "writeJson: null ele/elapsed serialize as null" {
 }
 
 test "writeTable: renders key fields" {
-    const out = try renderToOwned(writeTable, null, sample_summary);
-    defer testing.allocator.free(out);
-    try testing.expect(std.mem.indexOf(u8, out, "distance:") != null);
-    try testing.expect(std.mem.indexOf(u8, out, "gain:") != null);
+    var aw: Writer.Allocating = .init(testing.allocator);
+    defer aw.deinit();
+    try writeTable(&aw.writer, null, sample_summary, .{});
+    const out = aw.written();
+    try testing.expect(std.mem.indexOf(u8, out, "Distance") != null);
+    try testing.expect(std.mem.indexOf(u8, out, "Climb") != null);
     try testing.expect(std.mem.indexOf(u8, out, "01:01:01") != null);
+    try testing.expect(std.mem.indexOf(u8, out, "(net +50 m)") != null); // gain 100 - loss 50
+    try testing.expect(std.mem.indexOf(u8, out, "steeper than 10 %") != null); // default steep cfg
+    try testing.expect(std.mem.indexOf(u8, out, "3 m threshold") != null); // default smoothing cfg
 }

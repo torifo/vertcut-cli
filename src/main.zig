@@ -118,7 +118,7 @@ fn processOne(
     if (cfg.json) {
         try output.writeJson(outw, label, summary);
     } else {
-        try output.writeTable(outw, label, summary);
+        try output.writeTable(outw, label, summary, cfg);
         if (multi) try outw.writeByte('\n');
     }
 
