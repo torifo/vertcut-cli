@@ -103,8 +103,10 @@ pub fn elapsedSeconds(points: []const TrackPoint) ?i64 {
 const GradeStats = struct { avg: f64, max: f64, steep_pct: f64 };
 
 /// Per-segment grade = rise/run*100. `avg` is total rise over total run (signed
-/// rise summed, then divided by run). `max` is the steepest single segment with
-/// run >= `min_grade_run_m`. `steep_pct` is the fraction of horizontal distance
+/// rise summed, then divided by run). `max` is the steepest *climb* — the
+/// largest signed per-segment grade with run >= `min_grade_run_m` (so a steep
+/// descent never masquerades as the "maximum grade"); it is 0 for a track with
+/// no qualifying ascent. `steep_pct` is the fraction of horizontal distance
 /// spent on segments at or above `steep_threshold` percent (by magnitude).
 pub fn gradeStats(points: []const TrackPoint, steep_threshold: f64) GradeStats {
     if (points.len < 2) return .{ .avg = 0, .max = 0, .steep_pct = 0 };
@@ -126,7 +128,7 @@ pub fn gradeStats(points: []const TrackPoint, steep_threshold: f64) GradeStats {
             const rise = p.ele.? - prev.ele.?;
             total_rise += rise;
             const grade = rise / run * 100.0;
-            if (run >= min_grade_run_m and @abs(grade) > @abs(max_grade)) {
+            if (run >= min_grade_run_m and grade > max_grade) {
                 max_grade = grade;
             }
             if (@abs(grade) >= steep_threshold) {
@@ -283,6 +285,30 @@ test "grade math: known slope" {
     const gr = gradeStats(&pts, 10.0);
     try testing.expectApproxEqAbs(expected, gr.avg, 1e-6);
     try testing.expectApproxEqAbs(expected, gr.max, 1e-6);
+}
+
+test "grade max is the steepest climb, never a steeper descent" {
+    // A gentle climb (+10m) followed by a steeper descent (-20m). The maximum
+    // grade must reflect the climb (positive), not the steeper drop.
+    const pts = [_]TrackPoint{
+        .{ .lat = 0, .lon = 0, .ele = 0 },
+        .{ .lat = 0, .lon = 0.0008983, .ele = 10 }, // ~+10% climb
+        .{ .lat = 0, .lon = 0.0017966, .ele = -10 }, // ~-20% descent (steeper)
+    };
+    const run = geo.haversine(pts[0].lat, pts[0].lon, pts[1].lat, pts[1].lon);
+    const expected_climb = 10.0 / run * 100.0;
+    const gr = gradeStats(&pts, 10.0);
+    try testing.expect(gr.max > 0); // never negative while a climb exists
+    try testing.expectApproxEqAbs(expected_climb, gr.max, 1e-6);
+}
+
+test "grade max is 0 for an all-downhill track" {
+    const pts = [_]TrackPoint{
+        .{ .lat = 0, .lon = 0, .ele = 100 },
+        .{ .lat = 0, .lon = 0.0008983, .ele = 50 },
+    };
+    const gr = gradeStats(&pts, 10.0);
+    try testing.expectEqual(@as(f64, 0.0), gr.max);
 }
 
 test "steep_pct: half of distance is steep" {
