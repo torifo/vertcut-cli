@@ -112,6 +112,8 @@
   #error svg { width: 18px; height: 18px; flex: none; }
 
   #result { display: none; margin-top: 30px; }
+  .result-intro { color: var(--fg-mid); font-size: 14.5px; margin: 0 0 16px; }
+  .result-intro b { color: var(--fg); font-weight: 600; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; }
   .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-dim); margin: 0 0 14px; font-weight: 600; font-family: var(--mono); }
   #profile { background: #fff; border-radius: 10px; overflow: hidden; }
@@ -247,6 +249,10 @@
   </div>
 
   <div id="result">
+    <p class="result-intro">
+      <span class="en">Your track, analyzed <b>locally</b> — its elevation profile, a summary, and the raw JSON, below. Nothing was uploaded.</span>
+      <span class="ja">あなたのトラックを<b>端末内</b>で解析しました — 下に標高プロファイル・サマリ・生 JSON。アップロードはされていません。</span>
+    </p>
     <div class="card">
       <h2 id="src-name"></h2>
       <div id="profile"></div>
