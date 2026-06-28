@@ -45,4 +45,23 @@ pub fn build(b: *std.Build) void {
 
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&run_unit_tests.step);
+
+    // WebAssembly build for the browser demo: the pure core (parse + stats +
+    // svg) compiled to wasm32-freestanding, exporting analyze()/getters. Built
+    // with `zig build wasm`; the module lands in docs/ as the Pages front.
+    const wasm = b.addExecutable(.{
+        .name = "vertcut",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/wasm.zig"),
+            .target = b.resolveTargetQuery(.{ .cpu_arch = .wasm32, .os_tag = .freestanding }),
+            .optimize = .ReleaseSmall,
+        }),
+    });
+    wasm.entry = .disabled;
+    wasm.rdynamic = true;
+    const wasm_install = b.addInstallArtifact(wasm, .{
+        .dest_dir = .{ .override = .{ .custom = "../docs" } },
+    });
+    const wasm_step = b.step("wasm", "Build the WebAssembly module into docs/");
+    wasm_step.dependOn(&wasm_install.step);
 }
