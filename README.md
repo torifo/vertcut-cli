@@ -15,7 +15,7 @@
 
 ![vertcut が出力する標高プロファイル](docs/sample-profile.svg)
 
-<sub>↑ この図は vertcut 自身が生成（`vertcut testdata/sample.gpx --profile docs/sample-profile.svg`）。外部依存ゼロの自己完結 SVG。</sub>
+<sub>↑ この図は vertcut 自身が生成（`vertcut docs/sample.gpx --profile docs/sample-profile.svg`）。外部依存ゼロの自己完結 SVG。</sub>
 
 ```sh
 # 自分のトラックを、上げずに、その場で数値化
@@ -39,6 +39,20 @@ vertcut ride.gpx --profile profile.svg
 
 > **対象**は「自分の GPX を、手元で・スクリプトで・図として扱いたい人」。
 > 地名は受け取らない（記録済みの GPX ファイルが入力）。地図描画も持たず、標高プロファイルに専念。
+
+## GPX ファイルを持っていない？
+
+`.gpx` は GPS ウォッチやアプリが、ラン・ライド・ハイクの記録を保存する標準形式（緯度・経度・標高・時刻）。
+多くの人は Strava / Garmin / Komoot の中にすでに持っていて、エクスポートするだけ：
+
+- **Strava** — アクティビティを開く → ⋯ メニュー → *GPX をエクスポート*
+- **Garmin Connect** — アクティビティを開く → 歯車アイコン → *GPX 形式でエクスポート*
+- **Komoot / Ride with GPS / AllTrails** — ツアー/ルートを開く → *エクスポート / ダウンロード* → GPX
+- **記録がまだない** → 上記サイトでルートを計画して GPX をダウンロード（ウォッチ不要）
+
+> ウォッチは `.fit` で保存することも多い。上記アプリからエクスポートして `.gpx` を入手する。
+> 試すだけなら、インストール不要のブラウザデモに GPX をドラッグ&ドロップ（無アップロード）：
+> **https://torifo.github.io/vertcut-cli/**
 
 ## インストール
 
