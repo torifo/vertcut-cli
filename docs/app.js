@@ -47,7 +47,8 @@ function fmtDuration(s) {
   return (neg ? "-" : "") + `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
 }
 
-const stat = (k, v) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const stat = (kEn, kJa, v) =>
+  `<div class="stat"><div class="k"><span class="en">${kEn}</span><span class="ja">${kJa}</span></div><div class="v">${v}</div></div>`;
 
 // Tasteful reveal: draw the elevation curve, fade the area, pop the peak marker.
 function animateProfile(svgEl) {
@@ -76,7 +77,9 @@ function render(out, name) {
   lastSvg = out.svg;
   lastJson = out.json;
 
-  $("src-name").textContent = name ? `Elevation profile · ${name}` : "Elevation profile";
+  $("src-name").innerHTML =
+    `<span class="en">Elevation profile</span><span class="ja">標高プロファイル</span>` +
+    (name ? ` · ${name}` : "");
   const profile = $("profile");
   profile.innerHTML = out.svg;
   animateProfile(profile.querySelector("svg"));
@@ -88,14 +91,14 @@ function render(out, name) {
   const range = d.ele_max != null && d.ele_min != null ? d.ele_max - d.ele_min : null;
   const kmh = d.elapsed_s ? (d.distance_m / d.elapsed_s) * 3.6 : null;
   const cells = [
-    stat("Distance", `${(d.distance_m / 1000).toFixed(2)} <small>km</small>`),
-    stat("Climb", `<span class="up">↑${Math.round(d.gain_m)}</span> <span class="down">↓${Math.round(d.loss_m)}</span> <small>m</small>`),
-    stat("Net", `${net >= 0 ? "+" : ""}${Math.round(net)} <small>m</small>`),
-    range != null ? stat("Elevation", `${Math.round(d.ele_min)}–${Math.round(d.ele_max)} <small>m</small>`) : "",
-    d.elapsed_s != null ? stat("Duration", `${fmtDuration(d.elapsed_s)}${kmh ? ` <small>· ${kmh.toFixed(1)} km/h</small>` : ""}`) : "",
-    stat("Max grade", `${d.grade_max >= 0 ? "+" : ""}${d.grade_max.toFixed(1)} <small>%</small>`),
-    stat("Steep", `${d.steep_pct.toFixed(1)} <small>%</small>`),
-    stat("Points", `${d.point_count}`),
+    stat("Distance", "距離", `${(d.distance_m / 1000).toFixed(2)} <small>km</small>`),
+    stat("Climb", "獲得・損失", `<span class="up">↑${Math.round(d.gain_m)}</span> <span class="down">↓${Math.round(d.loss_m)}</span> <small>m</small>`),
+    stat("Net", "正味", `${net >= 0 ? "+" : ""}${Math.round(net)} <small>m</small>`),
+    range != null ? stat("Elevation", "標高", `${Math.round(d.ele_min)}–${Math.round(d.ele_max)} <small>m</small>`) : "",
+    d.elapsed_s != null ? stat("Duration", "時間", `${fmtDuration(d.elapsed_s)}${kmh ? ` <small>· ${kmh.toFixed(1)} km/h</small>` : ""}`) : "",
+    stat("Max grade", "最大勾配", `${d.grade_max >= 0 ? "+" : ""}${d.grade_max.toFixed(1)} <small>%</small>`),
+    stat("Steep", "急勾配", `${d.steep_pct.toFixed(1)} <small>%</small>`),
+    stat("Points", "点数", `${d.point_count}`),
   ].filter(Boolean).join("");
   const statsEl = $("stats");
   statsEl.innerHTML = cells;
@@ -164,3 +167,16 @@ $("copy-json").addEventListener("click", (e) => {
   b.classList.add("done");
   setTimeout(() => b.classList.remove("done"), 1400);
 });
+
+// --- language toggle (English-first, remembers the choice) ---
+function setLang(l) {
+  const ja = l === "ja";
+  document.body.classList.toggle("lang-ja", ja);
+  document.documentElement.lang = ja ? "ja" : "en";
+  $("lang-en").setAttribute("aria-pressed", String(!ja));
+  $("lang-ja").setAttribute("aria-pressed", String(ja));
+  try { localStorage.setItem("vc-lang", l); } catch (_) {}
+}
+$("lang-en").addEventListener("click", () => setLang("en"));
+$("lang-ja").addEventListener("click", () => setLang("ja"));
+try { if (localStorage.getItem("vc-lang") === "ja") setLang("ja"); } catch (_) {}

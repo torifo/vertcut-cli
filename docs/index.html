@@ -7,8 +7,8 @@
 <meta name="description" content="Drop a GPX file to get elevation gain, grade, laps, JSON and a dependency-free SVG profile. Runs entirely in your browser via WebAssembly — nothing is uploaded.">
 <style>
   :root {
-    --accent: #2dd4bf;          /* bright teal for interactive accents on dark */
-    --accent-deep: #0d9488;     /* brand teal (matches the SVG) */
+    --accent: #2dd4bf;
+    --accent-deep: #0d9488;
     --bg: #0a0e16;
     --bg-soft: #0e131d;
     --surface: #121826;
@@ -26,12 +26,8 @@
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0;
-    font-family: var(--sans);
-    color: var(--fg);
-    background: var(--bg);
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
+    margin: 0; font-family: var(--sans); color: var(--fg); background: var(--bg);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
   }
   body::before {
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -43,102 +39,46 @@
             mask-image: radial-gradient(circle at 50% 0, #000, transparent 65%);
     opacity: .5;
   }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 56px 20px 80px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 56px 20px 80px; position: relative; }
 
-  /* Header */
-  .eyebrow {
-    font-family: var(--mono); font-size: 13px; color: var(--accent);
-    letter-spacing: .04em; margin: 0 0 14px;
-  }
+  /* Language switch */
+  .langswitch { position: absolute; top: 20px; right: 20px; display: inline-flex; gap: 2px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 2px; font-family: var(--mono); }
+  .langswitch button { background: none; border: none; color: var(--fg-dim); font-size: 12.5px; padding: 5px 10px;
+    border-radius: 7px; cursor: pointer; font-family: inherit; min-height: 32px; }
+  .langswitch button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
+  .langswitch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* Bilingual visibility: English by default, Japanese when body.lang-ja */
+  .ja { display: none; }
+  body.lang-ja .en { display: none; }
+  body.lang-ja .ja { display: revert; }
+
+  .eyebrow { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: .04em; margin: 0 0 14px; }
   .eyebrow .prompt { color: var(--fg-dim); }
-  h1 {
-    font-family: var(--mono); font-size: clamp(40px, 9vw, 62px); font-weight: 700;
-    letter-spacing: -0.03em; margin: 0; line-height: 1;
-  }
-  .tag { color: var(--fg-mid); font-size: clamp(16px, 2.6vw, 19px); margin: 16px 0 0; max-width: 38ch; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 22px;
-    padding: 7px 14px 7px 12px; border-radius: 999px;
-    background: rgba(45,212,191,.08); color: #7ee9da; font-size: 13.5px; font-weight: 600;
-    border: 1px solid rgba(45,212,191,.22);
-  }
-  .pill svg { width: 15px; height: 15px; }
+  h1 { font-family: var(--mono); font-size: clamp(40px, 9vw, 62px); font-weight: 700; letter-spacing: -0.03em; margin: 0; line-height: 1; }
+  .tag { color: var(--fg-mid); font-size: clamp(16px, 2.6vw, 19px); margin: 16px 0 0; max-width: 42ch; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; padding: 7px 14px 7px 12px;
+    border-radius: 999px; background: rgba(45,212,191,.08); color: #7ee9da; font-size: 13.5px; font-weight: 600; border: 1px solid rgba(45,212,191,.22); }
+  .pill svg { width: 15px; height: 15px; flex: none; }
 
-  /* Dropzone */
-  #drop {
-    margin: 32px 0 0; padding: 44px 24px; border: 1.5px dashed var(--line);
-    border-radius: 18px; background: linear-gradient(180deg, var(--surface), var(--bg-soft));
-    text-align: center; cursor: pointer; transition: border-color .18s, background .18s, transform .18s;
-    position: relative;
-  }
+  #drop { margin: 32px 0 0; padding: 44px 24px; border: 1.5px dashed var(--line); border-radius: 18px;
+    background: linear-gradient(180deg, var(--surface), var(--bg-soft)); text-align: center; cursor: pointer;
+    transition: border-color .18s, background .18s, transform .18s; position: relative; }
   #drop:hover { border-color: #36506a; }
   #drop.over { border-color: var(--accent); background: linear-gradient(180deg, #11211f, var(--bg-soft)); transform: translateY(-1px); }
   #drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  #drop .ico {
-    width: 40px; height: 40px; margin: 0 auto 14px; color: var(--accent);
-    display: grid; place-items: center;
-  }
+  #drop .ico { width: 40px; height: 40px; margin: 0 auto 14px; color: var(--accent); display: grid; place-items: center; }
   #drop .ico svg { width: 32px; height: 32px; }
   #drop .big { font-size: 18px; font-weight: 650; margin: 0 0 4px; }
   #drop .big strong { color: var(--accent); }
   #drop .sub { color: var(--fg-dim); font-size: 14px; margin: 0; font-family: var(--mono); }
   .row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
-  button.link {
-    background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 9px 16px;
-    color: var(--fg); font-size: 14px; cursor: pointer; min-height: 40px; transition: border-color .15s, color .15s, background .15s;
-    font-family: var(--mono);
-  }
+  button.link { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 9px 16px;
+    color: var(--fg); font-size: 14px; cursor: pointer; min-height: 40px; transition: border-color .15s, color .15s, background .15s; font-family: var(--mono); }
   button.link:hover { border-color: var(--accent); color: var(--accent); }
   button.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  #error {
-    color: var(--danger); background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.28);
-    border-radius: 11px; padding: 12px 14px; margin-top: 16px; display: none;
-    align-items: center; gap: 10px; font-size: 14.5px;
-  }
-  #error svg { width: 18px; height: 18px; flex: none; }
-
-  /* Result */
-  #result { display: none; margin-top: 30px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; }
-  .card h2 {
-    font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-dim);
-    margin: 0 0 14px; font-weight: 600; font-family: var(--mono);
-  }
-  #profile { background: #fff; border-radius: 10px; overflow: hidden; }
-  #profile svg { width: 100%; height: auto; display: block; }
-
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); background: var(--surface); border-radius: 10px; overflow: hidden; }
-  .stat { background: var(--surface); padding: 14px 16px; box-shadow: inset -1px -1px 0 var(--line-soft); }
-  .stat .k { font-size: 11.5px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: .05em; font-family: var(--mono); }
-  .stat .v { font-size: 20px; font-weight: 650; margin-top: 3px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
-  .stat .v small { font-size: 12.5px; font-weight: 400; color: var(--fg-dim); }
-  .stat .v .up { color: var(--accent); }
-  .stat .v .down { color: #93a3b8; }
-
-  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-  .toolbar button {
-    display: inline-flex; align-items: center; gap: 7px; background: var(--accent-deep); color: #04231f;
-    border: none; border-radius: 9px; padding: 9px 16px; font-size: 14px; cursor: pointer; font-weight: 650; min-height: 40px;
-    transition: filter .15s; font-family: var(--mono);
-  }
-  .toolbar button:hover { filter: brightness(1.12); }
-  .toolbar button.ghost { background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); font-weight: 500; }
-  .toolbar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .toolbar button svg { width: 15px; height: 15px; }
-  .toolbar button .ok { display: none; }
-  .toolbar button.done .lbl { display: none; }
-  .toolbar button.done .ok { display: inline; }
-
-  details { margin-top: 14px; }
-  summary { cursor: pointer; color: var(--fg-dim); font-size: 13.5px; font-family: var(--mono); user-select: none; }
-  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-  pre {
-    background: #060910; color: #cdd9e8; padding: 14px; border-radius: 10px; overflow: auto;
-    font-size: 12.5px; line-height: 1.55; font-family: var(--mono); border: 1px solid var(--line-soft); margin-top: 10px;
-  }
-
-  /* "What is GPX / how to get one" helper */
   .help { margin-top: 16px; padding: 16px 18px; background: var(--bg-soft); border: 1px solid var(--line-soft); border-radius: 12px; }
   .help-lead { margin: 0; font-size: 14.5px; color: var(--fg-mid); }
   .help-lead strong { color: var(--fg); }
@@ -150,26 +90,65 @@
   .help em { color: var(--accent); font-style: normal; font-family: var(--mono); font-size: .9em; }
   .help-note { margin: 12px 0 0; font-size: 13px; color: var(--fg-dim); }
 
+  #error { color: var(--danger); background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.28);
+    border-radius: 11px; padding: 12px 14px; margin-top: 16px; display: none; align-items: center; gap: 10px; font-size: 14.5px; }
+  #error svg { width: 18px; height: 18px; flex: none; }
+
+  #result { display: none; margin-top: 30px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-dim); margin: 0 0 14px; font-weight: 600; font-family: var(--mono); }
+  #profile { background: #fff; border-radius: 10px; overflow: hidden; }
+  #profile svg { width: 100%; height: auto; display: block; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); background: var(--surface); border-radius: 10px; overflow: hidden; }
+  .stat { background: var(--surface); padding: 14px 16px; box-shadow: inset -1px -1px 0 var(--line-soft); }
+  .stat .k { font-size: 11.5px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: .05em; font-family: var(--mono); }
+  .stat .v { font-size: 20px; font-weight: 650; margin-top: 3px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 12.5px; font-weight: 400; color: var(--fg-dim); }
+  .stat .v .up { color: var(--accent); }
+  .stat .v .down { color: #93a3b8; }
+  body.lang-ja .stat .k { text-transform: none; }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .toolbar button { display: inline-flex; align-items: center; gap: 7px; background: var(--accent-deep); color: #04231f;
+    border: none; border-radius: 9px; padding: 9px 16px; font-size: 14px; cursor: pointer; font-weight: 650; min-height: 40px; transition: filter .15s; font-family: var(--mono); }
+  .toolbar button:hover { filter: brightness(1.12); }
+  .toolbar button.ghost { background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); font-weight: 500; }
+  .toolbar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .toolbar button svg { width: 15px; height: 15px; }
+  .toolbar button .ok { display: none; }
+  .toolbar button.done .lbl { display: none; }
+  .toolbar button.done .ok { display: inline; }
+
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--fg-dim); font-size: 13.5px; font-family: var(--mono); user-select: none; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  pre { background: #060910; color: #cdd9e8; padding: 14px; border-radius: 10px; overflow: auto; font-size: 12.5px; line-height: 1.55; font-family: var(--mono); border: 1px solid var(--line-soft); margin-top: 10px; }
+
   footer { margin-top: 44px; color: var(--fg-dim); font-size: 13.5px; border-top: 1px solid var(--line-soft); padding-top: 22px; }
   footer .cmd { font-family: var(--mono); color: var(--fg-mid); background: var(--bg-soft); border: 1px solid var(--line-soft); padding: 3px 8px; border-radius: 6px; }
   footer a { color: var(--accent); text-decoration: none; }
   footer a:hover { text-decoration: underline; }
 
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    * { animation: none !important; }
-  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="langswitch" role="group" aria-label="Language">
+    <button id="lang-en" type="button" aria-pressed="true">EN</button>
+    <button id="lang-ja" type="button" aria-pressed="false">日本語</button>
+  </div>
+
   <header>
     <p class="eyebrow"><span class="prompt">$</span> vertcut ride.gpx</p>
     <h1>vertcut</h1>
-    <p class="tag">Privacy-first, scriptable elevation analysis for your own GPS tracks.</p>
+    <p class="tag en">Privacy-first, scriptable elevation analysis for your own GPS tracks.</p>
+    <p class="tag ja">プライバシー第一・スクリプタブル。自分の GPS トラックを、手元で標高解析。</p>
     <span class="pill" role="note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      Runs in your browser — your file is never uploaded
+      <span class="en">Runs in your browser — your file is never uploaded</span>
+      <span class="ja">ブラウザ内で実行 — ファイルはアップロードされません</span>
     </span>
   </header>
 
@@ -177,29 +156,39 @@
     <div class="ico" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 9l5-5 5 5"/><path d="M12 4v12"/></svg>
     </div>
-    <p class="big">Drop a <strong>.gpx</strong> file here</p>
-    <p class="sub">processed locally via WebAssembly</p>
+    <p class="big"><span class="en">Drop a <strong>.gpx</strong> file here</span><span class="ja"><strong>.gpx</strong> ファイルをここにドロップ</span></p>
+    <p class="sub"><span class="en">processed locally via WebAssembly</span><span class="ja">WebAssembly でローカル処理</span></p>
     <div class="row">
-      <button class="link" id="pick" type="button">Choose file</button>
-      <button class="link" id="sample" type="button">Try a sample track</button>
+      <button class="link" id="pick" type="button"><span class="en">Choose file</span><span class="ja">ファイルを選択</span></button>
+      <button class="link" id="sample" type="button"><span class="en">Try a sample track</span><span class="ja">サンプルを試す</span></button>
     </div>
     <input type="file" id="file" accept=".gpx,application/gpx+xml,text/xml" hidden>
   </div>
 
   <div class="help">
-    <p class="help-lead"><strong>New to GPX?</strong> A <code>.gpx</code> file is the standard track your GPS watch or app saves
+    <p class="help-lead en"><strong>New to GPX?</strong> A <code>.gpx</code> file is the standard track your GPS watch or app saves
        for a recorded run, ride, or hike — a list of latitude, longitude, elevation and time. You already have these inside
        Strava, Garmin, Komoot and friends; you just export one.</p>
+    <p class="help-lead ja"><strong>GPX とは？</strong> <code>.gpx</code> は、GPS ウォッチやアプリがラン・ライド・ハイクの記録を保存する
+       標準のトラック形式です（緯度・経度・標高・時刻の並び）。Strava・Garmin・Komoot などの中にすでにあり、エクスポートするだけです。</p>
     <details>
-      <summary>How do I get a .gpx file?</summary>
-      <ul class="how">
+      <summary><span class="en">How do I get a .gpx file?</span><span class="ja">.gpx はどこで手に入る？</span></summary>
+      <ul class="how en">
         <li><strong>Strava</strong> — open an activity → <span aria-hidden="true">⋯</span> menu → <em>Export GPX</em></li>
         <li><strong>Garmin Connect</strong> — open an activity → gear icon → <em>Export to GPX</em></li>
         <li><strong>Komoot / Ride with GPS / AllTrails</strong> — open a tour or route → <em>Export / Download</em> → GPX</li>
         <li><strong>No recording yet?</strong> Plan a route on any of those sites and download its GPX — no watch needed.</li>
       </ul>
-      <p class="help-note">Watches often save <code>.fit</code> instead; export from one of the apps above to get a <code>.gpx</code>.
+      <ul class="how ja">
+        <li><strong>Strava</strong> — アクティビティを開く → <span aria-hidden="true">⋯</span> メニュー → <em>GPX をエクスポート</em></li>
+        <li><strong>Garmin Connect</strong> — アクティビティを開く → 歯車アイコン → <em>GPX 形式でエクスポート</em></li>
+        <li><strong>Komoot / Ride with GPS / AllTrails</strong> — ツアーやルートを開く → <em>エクスポート / ダウンロード</em> → GPX</li>
+        <li><strong>記録がまだない？</strong> これらのサイトでルートを計画して GPX をダウンロードできます（ウォッチ不要）。</li>
+      </ul>
+      <p class="help-note en">Watches often save <code>.fit</code> instead; export from one of the apps above to get a <code>.gpx</code>.
          Whatever you load stays on your machine — it is never uploaded.</p>
+      <p class="help-note ja">ウォッチは <code>.fit</code> で保存することも多いので、上記アプリからエクスポートして <code>.gpx</code> を入手してください。
+         読み込んだファイルは端末内に留まり、アップロードされません。</p>
     </details>
   </div>
 
@@ -210,11 +199,11 @@
 
   <div id="result">
     <div class="card">
-      <h2 id="src-name">Elevation profile</h2>
+      <h2 id="src-name"></h2>
       <div id="profile"></div>
     </div>
     <div class="card">
-      <h2>Summary</h2>
+      <h2><span class="en">Summary</span><span class="ja">サマリ</span></h2>
       <div class="stats" id="stats"></div>
     </div>
     <div class="card">
@@ -229,21 +218,26 @@
         </button>
         <button id="copy-json" class="ghost" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span class="lbl">Copy</span><span class="ok">Copied</span>
+          <span class="lbl"><span class="en">Copy</span><span class="ja">コピー</span></span><span class="ok"><span class="en">Copied</span><span class="ja">コピー済み</span></span>
         </button>
       </div>
       <details>
-        <summary>Raw JSON output</summary>
+        <summary><span class="en">Raw JSON output</span><span class="ja">生 JSON 出力</span></summary>
         <pre id="json"></pre>
       </details>
     </div>
   </div>
 
   <footer>
-    <p>vertcut turns a recorded GPX track into elevation gain, grade, laps, JSON, and a dependency-free SVG
+    <p class="en">vertcut turns a recorded GPX track into elevation gain, grade, laps, JSON, and a dependency-free SVG
        profile — offline, on your machine. This page runs the same engine compiled to WebAssembly.</p>
-    <p>Prefer the terminal? <span class="cmd">vertcut ride.gpx --json | jq .</span> &nbsp;·&nbsp;
-       <a href="https://github.com/torifo/vertcut-cli">Source &amp; CLI on GitHub →</a></p>
+    <p class="ja">vertcut は記録済みの GPX トラックを、獲得標高・勾配・ラップ・JSON・依存ゼロの SVG プロファイルに変換します
+       — オフラインで、端末内で。このページは同じエンジンを WebAssembly にコンパイルして動かしています。</p>
+    <p>
+      <span class="en">Prefer the terminal?</span><span class="ja">ターミナル派？</span>
+      <span class="cmd">vertcut ride.gpx --json | jq .</span> &nbsp;·&nbsp;
+      <a href="https://github.com/torifo/vertcut-cli"><span class="en">Source &amp; CLI on GitHub →</span><span class="ja">GitHub のソース &amp; CLI →</span></a>
+    </p>
   </footer>
 </div>
 <script src="app.js"></script>
