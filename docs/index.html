@@ -138,6 +138,18 @@
     font-size: 12.5px; line-height: 1.55; font-family: var(--mono); border: 1px solid var(--line-soft); margin-top: 10px;
   }
 
+  /* "What is GPX / how to get one" helper */
+  .help { margin-top: 16px; padding: 16px 18px; background: var(--bg-soft); border: 1px solid var(--line-soft); border-radius: 12px; }
+  .help-lead { margin: 0; font-size: 14.5px; color: var(--fg-mid); }
+  .help-lead strong { color: var(--fg); }
+  .help code { font-family: var(--mono); background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font-size: .88em; color: var(--fg); }
+  .help details { margin-top: 12px; }
+  .help ul.how { margin: 12px 0 0; padding-left: 18px; color: var(--fg-mid); font-size: 14px; }
+  .help ul.how li { margin: 7px 0; }
+  .help ul.how strong { color: var(--fg); }
+  .help em { color: var(--accent); font-style: normal; font-family: var(--mono); font-size: .9em; }
+  .help-note { margin: 12px 0 0; font-size: 13px; color: var(--fg-dim); }
+
   footer { margin-top: 44px; color: var(--fg-dim); font-size: 13.5px; border-top: 1px solid var(--line-soft); padding-top: 22px; }
   footer .cmd { font-family: var(--mono); color: var(--fg-mid); background: var(--bg-soft); border: 1px solid var(--line-soft); padding: 3px 8px; border-radius: 6px; }
   footer a { color: var(--accent); text-decoration: none; }
@@ -172,6 +184,23 @@
       <button class="link" id="sample" type="button">Try a sample track</button>
     </div>
     <input type="file" id="file" accept=".gpx,application/gpx+xml,text/xml" hidden>
+  </div>
+
+  <div class="help">
+    <p class="help-lead"><strong>New to GPX?</strong> A <code>.gpx</code> file is the standard track your GPS watch or app saves
+       for a recorded run, ride, or hike — a list of latitude, longitude, elevation and time. You already have these inside
+       Strava, Garmin, Komoot and friends; you just export one.</p>
+    <details>
+      <summary>How do I get a .gpx file?</summary>
+      <ul class="how">
+        <li><strong>Strava</strong> — open an activity → <span aria-hidden="true">⋯</span> menu → <em>Export GPX</em></li>
+        <li><strong>Garmin Connect</strong> — open an activity → gear icon → <em>Export to GPX</em></li>
+        <li><strong>Komoot / Ride with GPS / AllTrails</strong> — open a tour or route → <em>Export / Download</em> → GPX</li>
+        <li><strong>No recording yet?</strong> Plan a route on any of those sites and download its GPX — no watch needed.</li>
+      </ul>
+      <p class="help-note">Watches often save <code>.fit</code> instead; export from one of the apps above to get a <code>.gpx</code>.
+         Whatever you load stays on your machine — it is never uploaded.</p>
+    </details>
   </div>
 
   <div id="error" role="alert" aria-live="assertive">
