@@ -163,7 +163,7 @@
     <p class="eyebrow"><span class="prompt">$</span> vertcut ride.gpx</p>
     <h1>vertcut</h1>
     <p class="tag en">Privacy-first, scriptable elevation analysis for your own GPS tracks.</p>
-    <p class="tag ja">プライバシー第一・スクリプタブル。自分の GPS トラックを、手元で標高解析。</p>
+    <p class="tag ja">プライバシー重視・スクリプタブル。自分の GPS トラックを手元で標高解析。</p>
     <span class="pill" role="note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       <span class="en">Runs in your browser — your file is never uploaded</span>
@@ -187,12 +187,12 @@
   <div class="io">
     <div class="col">
       <p class="lab"><span class="en">You provide</span><span class="ja">用意するもの</span></p>
-      <p class="desc"><span class="en">A <code>.gpx</code> track — the GPS points your device logged: latitude, longitude, elevation, time.</span><span class="ja"><code>.gpx</code> トラック — 機器が記録した GPS の点（緯度・経度・標高・時刻）。</span></p>
+      <p class="desc"><span class="en">A <code>.gpx</code> track — the GPS points your device logged: latitude, longitude, elevation, time.</span><span class="ja"><code>.gpx</code> トラック — デバイスが記録した GPS の点の並び（緯度・経度・標高・時刻）。</span></p>
       <pre class="snip">&lt;trkpt lat="46.50" lon="7.50"&gt;
   &lt;ele&gt;318.4&lt;/ele&gt;
   &lt;time&gt;2024-05-12T08:00:00Z&lt;/time&gt;
 &lt;/trkpt&gt;
-<span class="muted en">… and ~hundreds more points</span><span class="muted ja">… これが数百点つづく</span></pre>
+<span class="muted en">… and ~hundreds more points</span><span class="muted ja">… これが数百点ぶん続く</span></pre>
     </div>
     <div class="arrow" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -210,7 +210,7 @@
         </li>
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 1 2 2 2 2 0 0 1-2 2v5a2 2 0 0 1-2 2h-1"/></svg>
-          <b>JSON</b> — <span class="en">every number, ready to pipe</span><span class="ja">全数値、パイプ可</span>
+          <b>JSON</b> — <span class="en">every number, ready to pipe</span><span class="ja">全数値をパイプで渡せる</span>
         </li>
       </ul>
     </div>
@@ -251,7 +251,7 @@
   <div id="result">
     <p class="result-intro">
       <span class="en">Your track, analyzed <b>locally</b> — its elevation profile, a summary, and the raw JSON, below. Nothing was uploaded.</span>
-      <span class="ja">あなたのトラックを<b>端末内</b>で解析しました — 下に標高プロファイル・サマリ・生 JSON。アップロードはされていません。</span>
+      <span class="ja">あなたのトラックを<b>端末内</b>で解析しました — 下に標高プロファイル・サマリ・生 JSON。アップロードは一切していません。</span>
     </p>
     <div class="card">
       <h2 id="src-name"></h2>
@@ -287,7 +287,7 @@
     <p class="en">vertcut turns a recorded GPX track into elevation gain, grade, laps, JSON, and a dependency-free SVG
        profile — offline, on your machine. This page runs the same engine compiled to WebAssembly.</p>
     <p class="ja">vertcut は記録済みの GPX トラックを、獲得標高・勾配・ラップ・JSON・依存ゼロの SVG プロファイルに変換します
-       — オフラインで、端末内で。このページは同じエンジンを WebAssembly にコンパイルして動かしています。</p>
+       — すべてオフライン、端末内で。このページは同じエンジンを WebAssembly にコンパイルして動かしています。</p>
     <p>
       <span class="en">Prefer the terminal?</span><span class="ja">ターミナル派？</span>
       <span class="cmd">vertcut ride.gpx --json | jq .</span> &nbsp;·&nbsp;
