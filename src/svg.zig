@@ -9,12 +9,19 @@ const types = @import("types.zig");
 const TrackPoint = types.TrackPoint;
 const Writer = std.Io.Writer;
 
-const width: f64 = 800.0;
-const height: f64 = 300.0;
-const margin_left: f64 = 50.0;
-const margin_right: f64 = 20.0;
-const margin_top: f64 = 20.0;
-const margin_bottom: f64 = 30.0;
+const width: f64 = 880.0;
+const height: f64 = 320.0;
+const margin_left: f64 = 56.0;
+const margin_right: f64 = 24.0;
+const margin_top: f64 = 44.0;
+const margin_bottom: f64 = 36.0;
+
+// Palette — a quiet editorial look that embeds cleanly on light or dark pages
+// (the chart carries its own white card). No remote fonts or assets.
+const accent = "#0d9488";
+const ink = "#334155";
+const muted = "#94a3b8";
+const grid = "#eceff1";
 
 /// Render the elevation profile for `points` to `w`. Points without elevation
 /// are skipped; if fewer than two have elevation, a placeholder chart is drawn.
@@ -55,43 +62,92 @@ pub fn render(w: *Writer, points: []const TrackPoint) !void {
     var span = ele_max - ele_min;
     if (span <= 0.0) span = 1.0;
 
-    // Axes.
-    try w.print(
-        \\  <line x1="{d:.1}" y1="{d:.1}" x2="{d:.1}" y2="{d:.1}" stroke="#999" stroke-width="1"/>
-        \\  <line x1="{d:.1}" y1="{d:.1}" x2="{d:.1}" y2="{d:.1}" stroke="#999" stroke-width="1"/>
-        \\
-    , .{
-        margin_left,                margin_top, margin_left, margin_top + plot_h,
-        margin_left, margin_top + plot_h, margin_left + plot_w, margin_top + plot_h,
-    });
+    const base_y = margin_top + plot_h;
 
-    // Polyline points.
-    try w.writeAll("  <polyline fill=\"none\" stroke=\"#2c7fb8\" stroke-width=\"1.5\" points=\"");
-    var cum: f64 = 0.0;
-    var prev: ?TrackPoint = null;
-    var first = true;
-    for (points) |p| {
-        if (prev) |pv| cum += geo.haversine(pv.lat, pv.lon, p.lat, p.lon);
-        prev = p;
-        const e = p.ele orelse continue;
-        const x = margin_left + (cum / total_dist) * plot_w;
-        const y = margin_top + plot_h - ((e - ele_min) / span) * plot_h;
-        if (!first) try w.writeByte(' ');
-        first = false;
-        try w.print("{d:.2},{d:.2}", .{ x, y });
+    // Horizontal gridlines + elevation labels at max / mid / min.
+    {
+        const levels = [_]f64{ ele_max, (ele_max + ele_min) / 2.0, ele_min };
+        for (levels) |lv| {
+            const y = base_y - ((lv - ele_min) / span) * plot_h;
+            try w.print(
+                \\  <line x1="{d:.1}" y1="{d:.1}" x2="{d:.1}" y2="{d:.1}" stroke="{s}" stroke-width="1"/>
+                \\  <text x="{d:.1}" y="{d:.1}" font-size="11" text-anchor="end" fill="{s}">{d:.0} m</text>
+                \\
+            , .{ margin_left, y, margin_left + plot_w, y, grid, margin_left - 8.0, y + 3.5, muted, lv });
+        }
+    }
+
+    // Filled area under the elevation curve.
+    try w.writeAll("  <polygon fill=\"url(#vc-area)\" stroke=\"none\" points=\"");
+    {
+        var cum: f64 = 0.0;
+        var prev: ?TrackPoint = null;
+        var first = true;
+        var last_x: f64 = margin_left;
+        for (points) |p| {
+            if (prev) |pv| cum += geo.haversine(pv.lat, pv.lon, p.lat, p.lon);
+            prev = p;
+            const e = p.ele orelse continue;
+            const x = margin_left + (cum / total_dist) * plot_w;
+            const y = base_y - ((e - ele_min) / span) * plot_h;
+            if (first) {
+                try w.print("{d:.2},{d:.2} {d:.2},{d:.2}", .{ x, base_y, x, y });
+                first = false;
+            } else {
+                try w.print(" {d:.2},{d:.2}", .{ x, y });
+            }
+            last_x = x;
+        }
+        try w.print(" {d:.2},{d:.2}", .{ last_x, base_y });
     }
     try w.writeAll("\"/>\n");
 
-    // Labels: elevation min/max on the left, distance on the right.
+    // Elevation curve (kept as a <polyline>), tracking the peak as we go.
+    try w.print("  <polyline fill=\"none\" stroke=\"{s}\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" points=\"", .{accent});
+    var peak_e: f64 = -std.math.floatMax(f64);
+    var peak_x: f64 = margin_left;
+    var peak_y: f64 = base_y;
+    {
+        var cum: f64 = 0.0;
+        var prev: ?TrackPoint = null;
+        var first = true;
+        for (points) |p| {
+            if (prev) |pv| cum += geo.haversine(pv.lat, pv.lon, p.lat, p.lon);
+            prev = p;
+            const e = p.ele orelse continue;
+            const x = margin_left + (cum / total_dist) * plot_w;
+            const y = base_y - ((e - ele_min) / span) * plot_h;
+            if (!first) try w.writeByte(' ');
+            first = false;
+            try w.print("{d:.2},{d:.2}", .{ x, y });
+            if (e > peak_e) {
+                peak_e = e;
+                peak_x = x;
+                peak_y = y;
+            }
+        }
+    }
+    try w.writeAll("\"/>\n");
+
+    // Peak marker + label.
     try w.print(
-        \\  <text x="{d:.1}" y="{d:.1}" font-family="sans-serif" font-size="11" text-anchor="end" fill="#333">{d:.0} m</text>
-        \\  <text x="{d:.1}" y="{d:.1}" font-family="sans-serif" font-size="11" text-anchor="end" fill="#333">{d:.0} m</text>
-        \\  <text x="{d:.1}" y="{d:.1}" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#333">{d:.2} km</text>
+        \\  <circle cx="{d:.2}" cy="{d:.2}" r="3.5" fill="{s}"/>
+        \\  <text x="{d:.2}" y="{d:.2}" font-size="11" text-anchor="middle" fill="{s}">{d:.0} m</text>
+        \\
+    , .{ peak_x, peak_y, accent, peak_x, peak_y - 9.0, ink, peak_e });
+
+    // Caption: title (left), elevation range (right), distance axis (bottom).
+    try w.print(
+        \\  <text x="{d:.1}" y="26.0" font-size="13" font-weight="600" fill="{s}">Elevation profile</text>
+        \\  <text x="{d:.1}" y="26.0" font-size="12" text-anchor="end" fill="{s}">{d:.0}–{d:.0} m</text>
+        \\  <text x="{d:.1}" y="{d:.1}" font-size="11" fill="{s}">0</text>
+        \\  <text x="{d:.1}" y="{d:.1}" font-size="11" text-anchor="end" fill="{s}">{d:.2} km</text>
         \\
     , .{
-        margin_left - 5.0, margin_top + 10.0,            ele_max,
-        margin_left - 5.0, margin_top + plot_h,          ele_min,
-        margin_left + plot_w / 2.0, height - 8.0, total_dist / 1000.0,
+        margin_left,                   ink,
+        width - margin_right,          muted, ele_min, ele_max,
+        margin_left,                   height - 12.0, muted,
+        margin_left + plot_w,          height - 12.0, muted, total_dist / 1000.0,
     });
 
     try writeFooter(w);
@@ -100,10 +156,16 @@ pub fn render(w: *Writer, points: []const TrackPoint) !void {
 fn writeHeader(w: *Writer) !void {
     try w.print(
         \\<?xml version="1.0" encoding="UTF-8"?>
-        \\<svg xmlns="http://www.w3.org/2000/svg" width="{d:.0}" height="{d:.0}" viewBox="0 0 {d:.0} {d:.0}">
-        \\  <rect width="{d:.0}" height="{d:.0}" fill="#ffffff"/>
+        \\<svg xmlns="http://www.w3.org/2000/svg" width="{d:.0}" height="{d:.0}" viewBox="0 0 {d:.0} {d:.0}" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+        \\  <defs>
+        \\    <linearGradient id="vc-area" x1="0" y1="0" x2="0" y2="1">
+        \\      <stop offset="0%" stop-color="{s}" stop-opacity="0.28"/>
+        \\      <stop offset="100%" stop-color="{s}" stop-opacity="0.02"/>
+        \\    </linearGradient>
+        \\  </defs>
+        \\  <rect x="0.5" y="0.5" width="{d:.1}" height="{d:.1}" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
         \\
-    , .{ width, height, width, height, width, height });
+    , .{ width, height, width, height, accent, accent, width - 1.0, height - 1.0 });
 }
 
 fn writeFooter(w: *Writer) !void {
