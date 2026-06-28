@@ -71,6 +71,18 @@ function animateProfile(svgEl) {
   if (circle) circle.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: 1050, easing: "ease-out" });
 }
 
+const PROFILE_LABEL_EN = "Elevation profile";
+const PROFILE_LABEL_JA = "標高プロファイル";
+const isJa = () => document.body.classList.contains("lang-ja");
+
+// Localize the title baked into the generated SVG to match the UI language.
+function localizeProfileSvg(container) {
+  const t = [...container.querySelectorAll("text")].find(
+    (n) => n.textContent === PROFILE_LABEL_EN || n.textContent === PROFILE_LABEL_JA
+  );
+  if (t) t.textContent = isJa() ? PROFILE_LABEL_JA : PROFILE_LABEL_EN;
+}
+
 function render(out, name) {
   if (out.error) return showError(out.error);
   errBox.style.display = "none";
@@ -82,6 +94,7 @@ function render(out, name) {
     (name ? ` · ${name}` : "");
   const profile = $("profile");
   profile.innerHTML = out.svg;
+  localizeProfileSvg(profile);
   animateProfile(profile.querySelector("svg"));
 
   const d = JSON.parse(out.json);
@@ -159,7 +172,10 @@ $("sample").addEventListener("click", async (e) => {
   }
 });
 
-$("dl-svg").addEventListener("click", () => download("elevation-profile.svg", lastSvg, "image/svg+xml"));
+$("dl-svg").addEventListener("click", () => {
+  const svg = isJa() ? lastSvg.replace(`>${PROFILE_LABEL_EN}<`, `>${PROFILE_LABEL_JA}<`) : lastSvg;
+  download("elevation-profile.svg", svg, "image/svg+xml");
+});
 $("dl-json").addEventListener("click", () => download("vertcut.json", lastJson, "application/json"));
 $("copy-json").addEventListener("click", (e) => {
   navigator.clipboard.writeText(lastJson);
@@ -175,6 +191,7 @@ function setLang(l) {
   document.documentElement.lang = ja ? "ja" : "en";
   $("lang-en").setAttribute("aria-pressed", String(!ja));
   $("lang-ja").setAttribute("aria-pressed", String(ja));
+  localizeProfileSvg($("profile")); // keep the rendered figure's title in sync
   try { localStorage.setItem("vc-lang", l); } catch (_) {}
 }
 $("lang-en").addEventListener("click", () => setLang("en"));
