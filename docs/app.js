@@ -90,8 +90,9 @@ function render(out, name) {
   lastJson = out.json;
 
   $("src-name").innerHTML =
-    `<span class="en">Elevation profile</span><span class="ja">標高プロファイル</span>` +
-    (name ? ` · ${name}` : "");
+    `<span class="en">Elevation profile</span><span class="ja">標高プロファイル</span>`;
+  // The name comes from the dropped file, so it must stay plain text.
+  if (name) $("src-name").append(` · ${name}`);
   const profile = $("profile");
   profile.innerHTML = out.svg;
   localizeProfileSvg(profile);
