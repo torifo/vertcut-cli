@@ -5,7 +5,6 @@
 <!-- tech-stack:start (auto-generated) -->
 <p align="center">
   <img src="https://img.shields.io/badge/Zig-F7A41D?style=for-the-badge&logo=zig&logoColor=white" alt="Zig">
-  <img src="https://img.shields.io/badge/Homebrew-FBB040?style=for-the-badge&logo=homebrew&logoColor=white" alt="Homebrew">
 </p>
 <!-- tech-stack:end -->
 
@@ -62,7 +61,7 @@ git clone https://github.com/torifo/vertcut-cli && cd vertcut-cli
 zig build -Doptimize=ReleaseFast      # → zig-out/bin/vertcut
 ```
 
-> リリースバイナリ / Homebrew は準備中。
+> 組み立て済みのバイナリは配っていない。
 
 引数なしで実行すると、組み込みサンプルで**デモ出力**と使い方を表示する：
 
@@ -155,4 +154,4 @@ zig build test --summary all  # 全テスト（35 件）
 
 - **言語**: Zig 0.16（標準ライブラリのみ・サードパーティ依存なし）
 - **パーサ**: 寛容な GPX プルパーサ（未知のタグ / 属性を許容）
-- **配布**: 単一の静的バイナリ（macOS arm64 / x86_64・Linux x86_64）
+- **配布**: ソースからビルドする。できるのは単一の静的バイナリ（macOS arm64 / x86_64・Linux x86_64）

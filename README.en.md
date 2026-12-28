@@ -5,7 +5,6 @@
 <!-- tech-stack:start (auto-generated) -->
 <p align="center">
   <img src="https://img.shields.io/badge/Zig-F7A41D?style=for-the-badge&logo=zig&logoColor=white" alt="Zig">
-  <img src="https://img.shields.io/badge/Homebrew-FBB040?style=for-the-badge&logo=homebrew&logoColor=white" alt="Homebrew">
 </p>
 <!-- tech-stack:end -->
 
@@ -63,7 +62,7 @@ git clone https://github.com/torifo/vertcut-cli && cd vertcut-cli
 zig build -Doptimize=ReleaseFast      # → zig-out/bin/vertcut
 ```
 
-> Release binaries / Homebrew are in the works.
+> There are no prebuilt binaries.
 
 Run with no arguments to see a built-in demo and usage:
 
@@ -156,4 +155,4 @@ plus a 1%-accuracy gate on a reference track and a sign regression for the maxim
 
 - **Language**: Zig 0.16 (standard library only, no third-party deps)
 - **Parser**: a tolerant GPX pull parser (ignores unknown tags / attributes)
-- **Distribution**: a single static binary (macOS arm64 / x86_64, Linux x86_64)
+- **Distribution**: build from source; the result is a single static binary (macOS arm64 / x86_64, Linux x86_64)
