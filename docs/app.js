@@ -185,7 +185,7 @@ $("copy-json").addEventListener("click", (e) => {
   setTimeout(() => b.classList.remove("done"), 1400);
 });
 
-// --- language toggle (English-first, remembers the choice) ---
+// --- language toggle (Japanese-first, remembers the choice) ---
 function setLang(l) {
   const ja = l === "ja";
   document.body.classList.toggle("lang-ja", ja);
@@ -197,4 +197,4 @@ function setLang(l) {
 }
 $("lang-en").addEventListener("click", () => setLang("en"));
 $("lang-ja").addEventListener("click", () => setLang("ja"));
-try { if (localStorage.getItem("vc-lang") === "ja") setLang("ja"); } catch (_) {}
+try { if (localStorage.getItem("vc-lang") === "en") setLang("en"); } catch (_) {}

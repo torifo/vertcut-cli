@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>vertcut — elevation analysis for your GPS tracks, in the browser</title>
-<meta name="description" content="Drop a GPX file to get elevation gain, grade, laps, JSON and a dependency-free SVG profile. Runs entirely in your browser via WebAssembly — nothing is uploaded.">
+<title>登山やランニングの GPX 標高・勾配表示｜vertcut</title>
+<meta name="description" content="登山やランニング、自転車の GPX ファイルを置くと、獲得標高や勾配、ラップ、いちばん急な坂、標高の図が出ます。自分のブラウザ内だけで処理し、外へ送りません。見本の記録でも試せて、無料・登録なしです。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="vertcut｜登った山道の、いちばん急な坂が分かる">
 <meta property="og:description" content="登山やランニングの記録（GPXファイル）をブラウザに置くだけで、いちばん急な所、急な坂の割合、獲得標高が図になります。ファイルは外部に送りません。登録なし・無料">
@@ -57,7 +57,7 @@
   .langswitch button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
   .langswitch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-  /* Bilingual visibility: English by default, Japanese when body.lang-ja */
+  /* Bilingual visibility: Japanese by default (body.lang-ja), English when it is removed */
   .ja { display: none; }
   body.lang-ja .en { display: none; }
   body.lang-ja .ja { display: revert; }
@@ -160,11 +160,11 @@
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; } }
 </style>
 </head>
-<body>
+<body class="lang-ja">
 <div class="wrap">
   <div class="langswitch" role="group" aria-label="Language">
-    <button id="lang-en" type="button" aria-pressed="true">EN</button>
-    <button id="lang-ja" type="button" aria-pressed="false">日本語</button>
+    <button id="lang-en" type="button" aria-pressed="false">EN</button>
+    <button id="lang-ja" type="button" aria-pressed="true">日本語</button>
   </div>
 
   <header>
